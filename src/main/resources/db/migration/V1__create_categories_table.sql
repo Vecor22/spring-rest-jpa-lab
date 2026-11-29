@@ -5,5 +5,5 @@ CREATE TABLE categories (
 
     CONSTRAINT pk_categories PRIMARY KEY (id),
     CONSTRAINT uk_categories_name UNIQUE (name),
-    CONSTRAINT ck_categories_name_not_blanck CHECK ( name ~ '[^[:space:]]' )
+    CONSTRAINT ck_categories_name_not_blank CHECK ( name ~ '[^[:space:]]' )
 );
