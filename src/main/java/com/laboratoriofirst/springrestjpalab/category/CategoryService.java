@@ -22,13 +22,16 @@ public class CategoryService {
 
     @Transactional
     public CategoryResponse create(CategoryRequest request) {
-        if (categoryRepository.existsByNameIgnoreCase(request.name())) {
-            throw new DuplicateCategoryNameException(request.name());
+
+        String name = request.name().trim();
+
+        if (categoryRepository.existsByNameIgnoreCase(name)) {
+            throw new DuplicateCategoryNameException(name);
         }
 
-        Category category = categoryMapper.toEntity(request);
-        Category savedCategoy = categoryRepository.save(category);
-        return categoryMapper.toResponse(savedCategoy);
+        Category category = new Category(name, request.description());
+        Category savedCategory = categoryRepository.save(category);
+        return categoryMapper.toResponse(savedCategory);
     }
 
     public List<CategoryResponse> findAll() {
@@ -38,29 +41,34 @@ public class CategoryService {
     }
 
     public CategoryResponse findById(Long id) {
-        return categoryMapper.toResponse(requiredCategory(id));
+        return categoryMapper.toResponse(findCategoryOrThrow(id));
     }
 
     @Transactional
-    public CategoryResponse update(CategoryRequest request) {
-        if (categoryRepository.existsByNameIgnoreCaseAndIdNot(request.name())) {
-            throw new DuplicateCategoryNameException(request.name());
+    public CategoryResponse update(Long id, CategoryRequest request) {
+
+        Category category = findCategoryOrThrow(id);
+        String name = request.name().trim();
+
+        if (categoryRepository.existsByNameIgnoreCaseAndIdNot(name, id)) {
+            throw new DuplicateCategoryNameException(name);
         }
 
-        Category category = categoryMapper.toEntity(request);
+        category.updateCategory(name, request.description());
         Category savedCategory = categoryRepository.save(category);
         return categoryMapper.toResponse(savedCategory);
+
     }
 
     @Transactional
     public void delete(Long id) {
-        Category category = requiredCategory(id);
+        Category category = findCategoryOrThrow(id);
         categoryRepository.delete(category);
     }
 
     // -------------------------------------------------------------------
 
-    private Category requiredCategory(Long id) {
+    private Category findCategoryOrThrow(Long id) {
         return categoryRepository.findById(id)
                 .orElseThrow(() -> new CategoryNotFoundException(id));
     }
