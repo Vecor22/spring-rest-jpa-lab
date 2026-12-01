@@ -4,6 +4,7 @@ CREATE TABLE categories (
     description VARCHAR(255),
 
     CONSTRAINT pk_categories PRIMARY KEY (id),
-    CONSTRAINT uk_categories_name UNIQUE (name),
     CONSTRAINT ck_categories_name_not_blank CHECK ( name ~ '[^[:space:]]' )
 );
+
+CREATE UNIQUE INDEX uk_categories_name_lower ON categories (lower(name));
