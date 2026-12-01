@@ -45,4 +45,9 @@ public class Category {
         this.description = description;
     }
 
+    public void updateCategory(String name, String description) {
+        this.name = name;
+        this.description = description;
+    }
+
 }
